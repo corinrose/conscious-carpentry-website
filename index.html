@@ -35,11 +35,21 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: flex-end;
+      align-items: center;
       gap: 1rem 2rem;
       padding-bottom: 1.75rem;
       margin-bottom: 2rem;
       border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: clamp(0.75rem, 2vw, 1.25rem);
+    }
+    .logo {
+      height: clamp(56px, 8vw, 88px);
+      width: auto;
+      flex-shrink: 0;
     }
     h1 {
       margin: 0;
@@ -231,9 +241,9 @@
 <body>
   <div class="wrap">
     <header>
-      <div>
+      <div class="brand">
+        <img class="logo" src="logo.svg" alt="">
         <h1>Conscious Carpentry, LLC</h1>
-        <p class="subtitle">Subtitle here</p>
       </div>
       <nav>
         <a href="https://instagram.com" target="_blank" rel="noopener">Instagram</a>
