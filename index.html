@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conscious Carpentry, LLC</title>
+  <style>
+    :root {
+      --bg: #0b0b0d;
+      --surface: #16161a;
+      --ink: #f4f4f5;
+      --muted: #9a9aa2;
+      --line: rgba(255, 255, 255, 0.1);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+    body:has(dialog[open]) { overflow: hidden; }
+
+    .wrap {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1rem, 3vw, 2.5rem);
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem 2rem;
+      padding-bottom: 1.75rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--line);
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+      font-weight: 500;
+      letter-spacing: -0.025em;
+    }
+    .subtitle {
+      margin: 0.4rem 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      font-size: 0.9rem;
+    }
+    .photo-count {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    nav a {
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 2px;
+      transition: opacity 0.2s, border-color 0.2s;
+    }
+    nav a:hover { opacity: 0.7; border-color: currentColor; }
+
+    /* Zero-JS Masonry Gallery */
+    .gallery {
+      columns: 3 320px;
+      column-gap: 12px;
+    }
+    .gallery figure {
+      position: relative;
+      margin: 0 0 12px;
+      break-inside: avoid;
+      overflow: hidden;
+      border-radius: 4px;
+      background: var(--surface);
+      cursor: zoom-in;
+    }
+    .gallery img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .gallery figure:hover img { transform: scale(1.025); }
+    .gallery figcaption {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 2rem 0.85rem 0.65rem;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
+      font-size: 0.8rem;
+      color: #fff;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+    .gallery figure:hover figcaption { opacity: 1; }
+
+    /* Contact Section */
+    .contact {
+      max-width: 540px;
+      margin: 5rem auto 2rem;
+      padding-top: 3rem;
+      border-top: 1px solid var(--line);
+    }
+    .contact h2 {
+      margin: 0 0 0.4rem;
+      font-size: 1.35rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+    .contact p {
+      margin: 0 0 1.5rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .field { margin-bottom: 1rem; }
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+    }
+    .field input:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+    .field textarea { min-height: 120px; resize: vertical; }
+    .btn {
+      padding: 0.7rem 1.4rem;
+      background: var(--ink);
+      color: var(--bg);
+      border: 0;
+      border-radius: 6px;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn:disabled { opacity: 0.5; cursor: wait; }
+    #form-status {
+      margin-top: 0.9rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Native Lightbox */
+    dialog#lightbox {
+      width: 100vw;
+      height: 100vh;
+      max-width: 100vw;
+      max-height: 100vh;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #fff;
+    }
+    dialog#lightbox::backdrop {
+      background: rgba(8, 8, 10, 0.94);
+      backdrop-filter: blur(8px);
+    }
+    .lb-stage {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 3.5rem;
+      position: relative;
+    }
+    .lb-stage img {
+      max-width: 100%;
+      max-height: calc(100vh - 6.5rem);
+      object-fit: contain;
+      border-radius: 3px;
+      user-select: none;
+    }
+    #lb-cap {
+      margin-top: 0.75rem;
+      font-size: 0.875rem;
+      color: #d4d4d8;
+      text-align: center;
+      min-height: 1.25em;
+    }
+    .lb-btn {
+      position: fixed;
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border: 0;
+      border-radius: 999px;
+      width: 42px;
+      height: 42px;
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.2s;
+    }
+    .lb-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .lb-close { top: 16px; right: 16px; }
+    .lb-prev  { left: 16px; top: 50%; transform: translateY(-50%); }
+    .lb-next  { right: 16px; top: 50%; transform: translateY(-50%); }
+
+    @media (max-width: 600px) {
+      .lb-stage { padding: 3.5rem 0.75rem; }
+      .lb-prev, .lb-next { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Conscious Carpentry, LLC</h1>
+        <p class="subtitle">Subtitle here</p>
+      </div>
+      <nav>
+        <a href="https://instagram.com" target="_blank" rel="noopener">Instagram</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main class="gallery" id="gallery">
+      <!-- GALLERY:START -->
+      <figure>
+        <img src="photos/Porch%20restoration%20with%20custom%20milled%20handrails.jpg" alt="Porch restoration with custom milled handrails" loading="lazy">
+        <figcaption>Porch restoration with custom milled handrails</figcaption>
+      </figure>
+      <figure>
+        <img src="photos/Reuben%20installing%20a%20handrail.jpg" alt="Reuben installing a handrail" loading="lazy">
+        <figcaption>Reuben installing a handrail</figcaption>
+      </figure>
+      <figure>
+        <img src="photos/Sauna%20in%20Madbush%20Falls.jpg" alt="Sauna in Madbush Falls" loading="lazy">
+        <figcaption>Sauna in Madbush Falls</figcaption>
+      </figure>
+      <!-- GALLERY:END -->
+    </main>
+
+    <section class="contact" id="contact">
+      <h2>Get in touch</h2>
+      <p>Reach out about any carpentry projects.</p>
+
+      <form id="contact-form">
+        <!-- Get your free key at https://web3forms.com -->
+        <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY">
+        <input type="checkbox" name="botcheck" hidden>
+
+        <div class="field">
+          <input type="text" name="name" placeholder="Name" required>
+        </div>
+        <div class="field">
+          <input type="email" name="email" placeholder="Email" required>
+        </div>
+        <div class="field">
+          <textarea name="message" placeholder="Message" required></textarea>
+        </div>
+        <button class="btn" type="submit">Send message</button>
+        <div id="form-status" aria-live="polite"></div>
+      </form>
+    </section>
+  </div>
+
+  <dialog id="lightbox" aria-label="Image viewer">
+    <div class="lb-stage" id="lb-stage">
+      <button class="lb-btn lb-close" id="lb-close" aria-label="Close">&times;</button>
+      <button class="lb-btn lb-prev"  id="lb-prev"  aria-label="Previous">&#8249;</button>
+      <img id="lb-img" src="" alt="">
+      <div id="lb-cap"></div>
+      <button class="lb-btn lb-next"  id="lb-next"  aria-label="Next">&#8250;</button>
+    </div>
+  </dialog>
+
+  <script>
+    // Lightbox
+    const figures = [...document.querySelectorAll('#gallery figure')];
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lb-img');
+    const lbCap = document.getElementById('lb-cap');
+    let idx = 0, touchX = 0;
+
+    function show(i) {
+      idx = (i + figures.length) % figures.length;
+      const img = figures[idx].querySelector('img');
+      const cap = figures[idx].querySelector('figcaption');
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lbCap.textContent = cap ? cap.textContent : '';
+      if (!lb.open) lb.showModal();
+    }
+
+    figures.forEach((fig, i) => fig.addEventListener('click', () => show(i)));
+    document.getElementById('lb-close').onclick = () => lb.close();
+    document.getElementById('lb-prev').onclick = () => show(idx - 1);
+    document.getElementById('lb-next').onclick = () => show(idx + 1);
+
+    document.getElementById('lb-stage').addEventListener('click', (e) => {
+      if (e.target.id === 'lb-stage') lb.close();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (!lb.open) return;
+      if (e.key === 'ArrowRight') show(idx + 1);
+      if (e.key === 'ArrowLeft') show(idx - 1);
+    });
+
+    lb.addEventListener('touchstart', (e) => { touchX = e.changedTouches[0].screenX; }, { passive: true });
+    lb.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].screenX - touchX;
+      if (dx > 45) show(idx - 1);
+      if (dx < -45) show(idx + 1);
+    });
+
+    // Contact Form (Web3Forms)
+    const form = document.getElementById('contact-form');
+    const status = document.getElementById('form-status');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      status.textContent = 'Sending...';
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(form)))
+        });
+        const data = await res.json();
+        if (data.success) {
+          status.textContent = 'Message sent — thank you.';
+          form.reset();
+        } else {
+          status.textContent = 'Something went wrong. Please try again.';
+        }
+      } catch {
+        status.textContent = 'Network error. Please try again.';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
