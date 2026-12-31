@@ -32,6 +32,8 @@ jobs:
           cp -r photos _site/
           cp logo.svg _site/
           cp favicon.svg _site/
+          cp style.css _site/
+          cp script.js _site/
 
       - name: Setup Pages
         uses: actions/configure-pages@v6
