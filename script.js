@@ -9,6 +9,8 @@ const nextBtn = document.getElementById('lb-next');
 let album = [];
 let idx = 0;
 let touchX = 0;
+let touchY = 0;
+let isMultiTouch = false;
 
 function show(i) {
   if (!album.length) return;
@@ -61,14 +63,23 @@ window.addEventListener('keydown', (e) => {
 });
 
 lb.addEventListener('touchstart', (e) => {
+  isMultiTouch = e.touches.length > 1;
   touchX = e.changedTouches[0].screenX;
+  touchY = e.changedTouches[0].screenY;
+}, { passive: true });
+
+lb.addEventListener('touchmove', (e) => {
+  if (e.touches.length > 1) isMultiTouch = true;
 }, { passive: true });
 
 lb.addEventListener('touchend', (e) => {
-  if (album.length <= 1) return;
+  if (isMultiTouch || album.length <= 1) return;
   const dx = e.changedTouches[0].screenX - touchX;
-  if (dx > 45) show(idx - 1);
-  if (dx < -45) show(idx + 1);
+  const dy = e.changedTouches[0].screenY - touchY;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+    if (dx > 0) show(idx - 1);
+    else show(idx + 1);
+  }
 });
 
 // Contact Form (Web3Forms)
